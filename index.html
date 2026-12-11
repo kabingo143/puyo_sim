@@ -164,9 +164,9 @@ function tryRot(n){const k=DIR[n]; // 回転先n向きに置ける位置[r,c]を
  if(n===1||n===3){const c=cur.c-k[1];if(valid(cur.r,c,n))return[cur.r,c];} // 回転先が塞がれていたら反対側へずらす
  return null;}
 function rot(d){if(!cur||busy)return;let n=(cur.rot+d+4)%4,t=tryRot(n);
- if(!t&&(n===1||n===3)){ // 左右とも塞がれている: 素早く2回押すと180度回転
+ if(!t&&(n===1||n===3)){ // 左右とも塞がれている: 素早く2回押すと上下を入れ替え（軸と子の位置を交換、軸が14段目に行く入力は無視）
   const now=performance.now();
-  if(now-qt<250){qt=-1e9;n=(cur.rot+2)%4;t=tryRot(n);}else qt=now;}
+  if(now-qt<250){qt=-1e9;n=(cur.rot+2)%4;const r2=cur.rot===0?cur.r-1:cur.r+1;t=valid(r2,cur.c,n)?[r2,cur.c]:null;}else qt=now;}
  if(t){cur.r=t[0];cur.c=t[1];cur.rot=n;}
  draw();}
 async function lock(){if(!cur||busy)return;busy=true;push();const d=DIR[cur.rot];
@@ -196,7 +196,8 @@ function draw(){
   const gx=gs[0],gy=gs[1];if(gx[2]===gy[2]&&Math.abs(gx[0]-gy[0])+Math.abs(gx[1]-gy[1])===1){const k=gy[0]<gx[0]?0:gy[0]>gx[0]?2:gy[1]>gx[1]?1:3;gl[k]=1;gm[(k+2)%4]=1;}
   puyo(g,gx[1],gx[0],gx[2],gl,1,.4);puyo(g,gy[1],gy[0],gy[2],gm,1,.4);
   const e=cur.a===cur.b,la=[0,0,0,0],lb=[0,0,0,0];if(e){la[cur.rot]=1;lb[(cur.rot+2)%4]=1;}
-  puyo(g,cur.c,cur.r,cur.a,la,1,1);puyo(g,cur.c+d[1],cur.r+d[0],cur.b,lb,1,1);}
+  puyo(g,cur.c,cur.r,cur.a,la,1,1);puyo(g,cur.c+d[1],cur.r+d[0],cur.b,lb,1,1);
+  g.fillStyle='rgba(255,255,255,.8)';g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.beginPath();g.arc(cur.c*S+S/2,cur.r*S+S/2,S*.1,0,7);g.fill();g.stroke();} // 軸ぷよの目印（小さな白点）
  g.restore();
  info();}
 const pc=p=>`<div class="pc"><i style="background:${COL[p[1]]}"></i><i style="background:${COL[p[0]]}"></i></div>`;
