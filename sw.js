@@ -1,5 +1,5 @@
 // キャッシュ名（ファイルを更新したら数字を上げる）
-const V='puyo-v1',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='puyo-v2',FILES=['./','./index.html','./haipuyo-data.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 // インストール時に必要なファイルを保存
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting();});
 // 古いキャッシュを削除
