@@ -119,8 +119,9 @@ const getPair=i=>{if(loop)return plan[i%plan.length];while(plan.length<=i)plan.p
 // ===== 盤面ロジック =====
 const ok=(r,c)=>r>=0&&r<R&&c>=0&&c<C&&!board[r][c];
 const valid=(r,c,t)=>{const d=DIR[t];return r>=1&&ok(r,c)&&ok(r+d[0],c+d[1]);}; // 軸は14段目(r=0)に置けない
+const settleR=()=>{let r=cur.r;if(cur.rot%2===0)while(valid(r+1,cur.c,cur.rot))r++;return r;}; // 縦向きは軸と子を一体で落とした段を返す（横向きは対象外）
 function ghost(){ // 設置後の落下先（ちぎり対応）。14段目のぷよは落ちない
- const d=DIR[cur.rot],cs=[[cur.r,cur.c,cur.a],[cur.r+d[0],cur.c+d[1],cur.b]];
+ const d=DIR[cur.rot],r0=settleR(),cs=[[r0,cur.c,cur.a],[r0+d[0],cur.c+d[1],cur.b]];
  return cs.map(x=>{if(x[0]===0)return[0,x[1],x[2]];
   let n=0;for(let r=1;r<R;r++)if(board[r][x[1]])n++;
   const below=cs.filter(y=>y!==x&&y[1]===x[1]&&y[0]>x[0]).length; // 同じ列で自分より下の新ぷよ
@@ -169,7 +170,7 @@ function rot(d){if(!cur||busy)return;let n=(cur.rot+d+4)%4,t=tryRot(n);
   if(now-qt<250){qt=-1e9;n=(cur.rot+2)%4;const r2=cur.rot===0?cur.r-1:cur.r+1;t=valid(r2,cur.c,n)?[r2,cur.c]:null;}else qt=now;}
  if(t){cur.r=t[0];cur.c=t[1];cur.rot=n;}
  draw();}
-async function lock(){if(!cur||busy)return;busy=true;push();const d=DIR[cur.rot];
+async function lock(){if(!cur||busy)return;busy=true;push();cur.r=settleR();const d=DIR[cur.rot]; // 先に一体で落とす
  board[cur.r][cur.c]=cur.a;board[cur.r+d[0]][cur.c+d[1]]=cur.b;cur=null;grav();draw();
  await chain();busy=false;spawn();}
 async function run(once){if(busy||!find().length)return;busy=true;push();
