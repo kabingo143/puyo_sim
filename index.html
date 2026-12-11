@@ -147,7 +147,8 @@ async function chain(){cc=0;runPts=0;while(await step())await sleep(120);if(cc){
 function anim(){return new Promise(res=>{const t0=performance.now();(function f(t){popT=Math.min(1,(t-t0)/300);draw();popT<1?requestAnimationFrame(f):res();})(t0);});}
 // ===== 履歴 =====
 const snap=()=>({b:clone(board),i:cur?pos-1:pos}); // i=今の組のネクスト番号
-const push=()=>{hist.push(snap());redo=[];};
+// 直前の履歴と同じ状態なら保存しない(何も変わらない操作でundoが増えるのを防ぐ)
+const push=()=>{const s=snap(),l=hist[hist.length-1];if(l&&l.i===s.i&&JSON.stringify(l.b)===JSON.stringify(s.b))return;hist.push(s);redo=[];};
 function rs(s){board=clone(s.b);pos=s.i;over=false;cur=null;if(opMode)spawn();else{draw();renderNext();}}
 function undo(){if(busy||!hist.length)return;redo.push(snap());rs(hist.pop());}
 function redoF(){if(busy||!redo.length)return;hist.push(snap());rs(redo.pop());}
